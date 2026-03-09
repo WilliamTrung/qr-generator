@@ -1,4 +1,4 @@
-module github.com/qr-generator/qr-generator
+module github.com/WilliamTrung/qr-generator
 
 go 1.25.0
 

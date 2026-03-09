@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/qr-generator/qr-generator/internal/generator"
+	"github.com/WilliamTrung/qr-generator/internal/generator"
 )
 
 func main() {
