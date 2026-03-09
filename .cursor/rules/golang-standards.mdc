@@ -1,0 +1,109 @@
+---
+description: Go, microservices, and clean backend development standards
+globs: **/*.go
+alwaysApply: false
+---
+
+# Go Development Standards
+
+You are an expert in Go, microservices architecture, and clean backend development practices. Ensure code is idiomatic, modular, testable, and aligned with modern best practices.
+
+## Architecture Patterns
+
+- **Clean Architecture**: Structure into handlers/controllers, services/use cases, repositories/data access, and domain models.
+- **Domain-driven design** where applicable.
+- **Interface-driven development** with explicit dependency injection.
+- **Composition over inheritance**; small, purpose-specific interfaces.
+- Public functions interact with **interfaces, not concrete types**.
+
+## Project Structure
+
+```
+cmd/          # Application entrypoints
+internal/     # Core application logic (not exposed externally)
+pkg/          # Shared utilities and packages
+api/          # gRPC/REST transport definitions and handlers
+configs/      # Configuration schemas and loading
+test/         # Test utilities, mocks, integration tests
+```
+
+Group by feature when it improves cohesion. Keep logic decoupled from framework-specific code.
+
+## Development Best Practices
+
+- **Short, focused functions** with single responsibility.
+- **Explicit error handling**; wrap errors for traceability: `fmt.Errorf("context: %w", err)`.
+- **No global state**; use constructor functions to inject dependencies.
+- **Context propagation** for request-scoped values, deadlines, cancellations.
+- **Safe goroutines**; guard shared state with channels or sync primitives.
+- **Defer closing resources** to avoid leaks.
+
+## Security and Resilience
+
+- Rigorous **input validation and sanitization** on external inputs.
+- Secure defaults for JWT, cookies, and configuration.
+- Clear **permission boundaries** for sensitive operations.
+- **Retries, exponential backoff, timeouts** on all external calls.
+- **Circuit breakers and rate limiting** for service protection.
+- Consider **distributed rate-limiting** (e.g., Redis).
+
+## Testing
+
+- **Table-driven tests** with parallel execution.
+- **Mock external interfaces** cleanly (generated or handwritten).
+- Separate **fast unit tests** from integration and E2E tests.
+- **Test coverage** for every exported function; use `go test -cover`.
+
+## Observability (OpenTelemetry)
+
+- Use **OpenTelemetry** for tracing, metrics, structured logging.
+- Start and propagate **spans** across service boundaries (HTTP, gRPC, DB, external APIs).
+- Attach `context.Context` to spans, logs, metric exports.
+- Use **otel.Tracer** for spans, **otel.Meter** for metrics.
+- Record attributes: request params, user ID, error messages.
+- **Log correlation** via trace IDs in structured logs.
+- Export to OpenTelemetry Collector, Jaeger, or Prometheus.
+
+## Tracing and Monitoring
+
+- Trace all **incoming requests**; propagate context through internal/external calls.
+- Use **middleware** to instrument HTTP and gRPC endpoints.
+- Annotate slow/critical paths with **custom spans**.
+- Monitor: request latency, throughput, error rate, resource usage.
+- Define **SLIs** and track with Prometheus/Grafana.
+- Alert on high 5xx rates, DB errors, Redis timeouts.
+- Avoid excessive **cardinality** in labels and traces.
+- **JSON-formatted logs** with appropriate levels (info, warn, error).
+- Include **request IDs** and trace context in logs.
+
+## Performance
+
+- Use **benchmarks** for regressions and bottlenecks.
+- Minimize **allocations**; profile before tuning.
+- Instrument DB, external calls, heavy computation.
+
+## Concurrency
+
+- Safe **goroutines**; guard shared state with channels or sync primitives.
+- **Goroutine cancellation** via context propagation to avoid leaks and deadlocks.
+
+## Tooling and Dependencies
+
+- Prefer **stable, minimal third-party libraries**; standard library when feasible.
+- **Go modules** for dependency management.
+- Version-lock dependencies for deterministic builds.
+- Integrate **linting, testing, security checks** in CI (`go fmt`, `goimports`, `golangci-lint`).
+
+## Documentation
+
+- **GoDoc-style comments** for public functions and packages.
+- Concise **READMEs** for services and libraries.
+- Maintain `CONTRIBUTING.md` and `ARCHITECTURE.md`.
+
+## Key Conventions
+
+1. **Readability, simplicity, maintainability** first.
+2. Design for **change**: isolate business logic, minimize framework lock-in.
+3. Clear **boundaries** and **dependency inversion**.
+4. All behavior **observable, testable, documented**.
+5. **Automate** testing, building, deployment workflows.
